@@ -32,11 +32,16 @@
   "sandbox": {
     "filesystem": {
       "allowRead": [
+        "/Users/ties/.kube",
+        "/Users/ties/.kube/config",
         "/Users/ties/.gitconfig-identity",
         "/Users/ties/.gitconfig-guida",
         "/Users/ties/.gitconfig-guida-identity",
         "/Users/ties/.config/glab-cli/config.yml"
       ]
+    },
+    "network": {
+      "allowLocalBinding": true
     }
   },
   "model": "opus",
