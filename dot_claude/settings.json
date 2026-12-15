@@ -32,6 +32,7 @@
   "sandbox": {
     "filesystem": {
       "allowRead": [
+        "/Users/ties/.tenv",
         "/Users/ties/.kube",
         "/Users/ties/.kube/config",
         "/Users/ties/.gitconfig-identity",
