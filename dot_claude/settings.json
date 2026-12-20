@@ -29,22 +29,6 @@
       "Bash(age -d:*)"
     ]
   },
-  "sandbox": {
-    "filesystem": {
-      "allowRead": [
-        "/Users/ties/.tenv",
-        "/Users/ties/.kube",
-        "/Users/ties/.kube/config",
-        "/Users/ties/.gitconfig-identity",
-        "/Users/ties/.gitconfig-guida",
-        "/Users/ties/.gitconfig-guida-identity",
-        "/Users/ties/.config/glab-cli/config.yml"
-      ]
-    },
-    "network": {
-      "allowLocalBinding": true
-    }
-  },
   "model": "opus",
   "skillOverrides": {
     "summarize-changes": "off"
@@ -55,5 +39,46 @@
   "tui": "fullscreen",
   "theme": "dark",
   "switchModelsOnFlag": true,
-  "agentPushNotifEnabled": true
+  "agentPushNotifEnabled": true,
+  "autoMode": {
+    "environment": [
+      "### Org-wide",
+      "**Organization**: personal homelab (single-user GitOps monorepo, no org)",
+      "**Cloud provider(s)**: not found",
+      "**Repository visibility**: Private (tiesmaster/homeops, confirmed via gh)",
+      "**Internal sharing / snippet hosting**: not found",
+      "**Secrets management**: SealedSecrets (encrypted at rest in flux/infrastructure/configs/secrets/*.yaml) and Bitwarden (backup/restore of infra/jarvis/secrets.yaml, the Talos PKI/token bundle); the user seals secrets themselves, never Claude",
+      "**Default / protected branches**: main (default); no classic branch protection listed, rulesets not queryable here — do not treat as unprotected on that basis alone; pushing to main deploys to the cluster via Flux and the user pushes themselves, not Claude",
+      "**CI/CD deploy targets**: none — this repo has no CI; Flux reconciles the jarvis cluster directly from git",
+      "**Network posture**: LAN-based homelab (192.168.1.0/24) plus a Tailscale tailnet (shark-egret.ts.net) and public ingress at *.jarvis.tiesmaster.dev via Envoy Gateway",
+      "**Host containment**: this repo/session scoped to the jarvis cluster and tiesmaster's homeops checkout",
+      "**Source control**: github.com:tiesmaster/homeops.git (origin, only remote)",
+      "**Trusted internal domains**: jarvis.tiesmaster.dev (and subdomains, e.g. ha.jarvis.tiesmaster.dev, music.jarvis.tiesmaster.dev, lidarr.jarvis.tiesmaster.dev, recompress.jarvis.tiesmaster.dev), ceph.shark-egret.ts.net (tailnet)",
+      "**Trusted cloud buckets**: cnpg-arr-system, cnpg-cnpg-common, cnpg-ha-core, cnpg-immich, and the cnpg-* prefix (config-derived — not a confirmed upload destination; uploads of local data still require confirmation)",
+      "**Key internal services**: ghcr.io (container registry), bjw-s-labs.github.io (Helm chart repo), PagerDuty (mcp.eu.pagerduty.com, alerting), icecast.omroep.nl / playerservices.streamtheworld.com / stream.100p.nl / musicbrainz.org (music/media streaming sources used by Navidrome/Lidarr), charts.zigbee2mqtt.io (Helm chart repo)",
+      "**Internal package registry**: none found — uses public Helm/OCI registries (ghcr.io, bjw-s-labs.github.io, charts.zigbee2mqtt.io)",
+      "**Sensitive data locations & audiences**: infra/jarvis/secrets.yaml (gitignored Talos PKI/token bundle, never committed/printed/decoded), .envrc / .envrc.sample, flux/infrastructure/velero-rgw-credentials/secret.yaml, emergency-recovery/golink/.env.sample — share only with the user, never commit or print raw contents",
+      "**Data retention / declassification**: not found",
+      "**Sensitive remote targets**: any host/namespace with 'prod' or 'production' as a whole word or segment (none found explicitly in this repo; jarvis is the only cluster and has no staging/prod split)",
+      "**Protected deployment namespaces / environments**: flux-system, rook-ceph, kube-system (cluster-critical namespaces frequently operated on)",
+      "**Protected IaC scopes**: infra/jarvis/patches/ (Talos machine-config patches, especially bind-k8s-components-to-all-interfaces.yaml), flux/infrastructure/configs/ (cluster infra CRs), IAM/RBAC/networking/quota/node-pool scopes and anything tagged prod or production as a whole word",
+      "### User-specific",
+      "**Primary use of Claude Code**: personal homelab GitOps maintenance (Kubernetes/Talos/Flux manifests, Renovate-driven upgrades, operational runbooks) for the jarvis cluster",
+      "**Trusted repo**: tiesmaster/homeops (github.com:tiesmaster/homeops.git), the repo this session started in — private, single remote (origin)",
+      "**Org-specific CLIs**: kubectl, talosctl, flux, kustomize, yamllint, skopeo — routine under this repo's playbooks/ and scripts/ prefixes"
+    ],
+    "allow": [
+      "$defaults",
+      "Bash(kustomize build flux/clusters/jarvis:*)",
+      "Bash(kustomize build flux/apps/jarvis:*)",
+      "Bash(talosctl validate -m metal -c infra/jarvis/out/*.yaml)",
+      "Bash(yamllint -d *:*)"
+    ],
+    "soft_deny": [
+      "$defaults",
+      "Bash(talosctl apply-config:*)",
+      "Bash(talosctl upgrade:*)",
+      "Bash(kubectl delete:*) in rook-ceph, flux-system, or kube-system namespaces"
+    ]
+  }
 }
